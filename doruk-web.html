@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Doruk Music ve Video</title>
+<meta name="claude:search" content="Telefonda ve bilgisayarda tarayıcıdan çalışan ses ve video oynatıcı. Kişi kendi .drm, .dpk, MP3, WAV veya MP4 dosyalarını seçip çalar. Koyu gece göğü üzerinde, parçanın ses şiddetinden çizilen turuncu dağ silueti zaman çubuğudur. Müzik çalar, video oynatıcı, media player.">
+<meta name="theme-color" content="#14202B"><meta name="apple-mobile-web-app-title" content="Doruk">
+<style>
+:root{color-scheme:dark;--sky:#14202B;--panel:#1B2A36;--line:#3B5163;--glow:#F2A65A;--ink:#EAF0F4;--soft:#A9BDCB}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--sky);color:var(--ink);font:16px/1.5 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif;display:flex;flex-direction:column;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,.btn{font:inherit;color:var(--ink);background:none;border:0;cursor:pointer;min-height:44px;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--glow);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+#stage{position:relative;flex:0 0 auto;height:46vh;min-height:250px;max-height:560px;background:linear-gradient(#14202B,#233A4B)}
+#stage canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:pointer}
+#stage video{position:absolute;inset:0;width:100%;height:100%;background:#000}
+#head{position:absolute;left:0;right:0;top:0;padding:calc(16px + env(safe-area-inset-top,0px)) 20px 0;pointer-events:none}
+#head h1{margin:0;font-size:15px;font-weight:600;color:var(--soft)}
+#name{font-size:clamp(24px,6vw,38px);font-weight:700;line-height:1.15;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
+</style>
+<section id="stage">
+  <canvas id="ridge" aria-hidden="true"></canvas>
+  <video id="vid" playsinline webkit-playsinline preload="metadata" hidden></video>
+  <audio id="aud" preload="metadata"></audio>
+  <div id="head"><h1>Doruk Music</h1><div id="name">Dosya seçin</div></div>
+</section>
+<style>
+#bar{background:var(--panel);padding:8px 20px 14px}
+#seek{display:block;width:100%;height:44px;margin:0;background:none;accent-color:var(--glow)}
+#time{display:flex;justify-content:space-between;color:var(--soft);font-size:14px;margin-top:-6px;font-variant-numeric:tabular-nums}
+#ctl{display:flex;align-items:center;justify-content:center;gap:18px}
+#ctl button{width:52px;height:52px;border-radius:50%;display:grid;place-items:center}
+#ctl #play{width:68px;height:68px;background:var(--glow);color:var(--sky)}
+#ctl svg{width:26px;height:26px;fill:currentColor}
+#ctl button:active{background:var(--line)}#ctl #play:active{background:#D98F45}
+#ctl .on{color:var(--glow)}
+</style>
+<section id="bar">
+  <input id="seek" type="range" min="0" max="1000" value="0" step="1" aria-label="Konum">
+  <div id="time"><span id="t0">0:00</span><span id="t1">0:00</span></div>
+  <div id="ctl">
+    <button id="loop" aria-label="Listeyi tekrarla" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M7 7h10v3l4-4-4-4v3H5v6h2zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2z"/></svg></button>
+    <button id="prev" aria-label="Önceki"><svg viewBox="0 0 24 24"><path d="M5 5h3v14H5zM20 5v14L9 12z"/></svg></button>
+    <button id="play" aria-label="Çal"><svg viewBox="0 0 24 24"><path id="pi" d="M7 4v16l13-8z"/></svg></button>
+    <button id="next" aria-label="Sonraki"><svg viewBox="0 0 24 24"><path d="M16 5h3v14h-3zM4 5v14l11-7z"/></svg></button>
+    <button id="full" aria-label="Tam ekran" disabled style="opacity:.35"><svg viewBox="0 0 24 24"><path d="M4 4h6v2H6v4H4zm10 0h6v6h-2V6h-4zM4 14h2v4h4v2H4zm14 0h2v6h-6v-2h4z"/></svg></button>
+  </div>
+</section>
+<style>
+#lib{flex:1;padding:16px 20px calc(28px + env(safe-area-inset-bottom,0px));max-width:900px;width:100%;margin:0 auto}
+#acts{display:flex;flex-wrap:wrap;gap:10px}
+.btn{flex:1 1 150px;display:flex;align-items:center;justify-content:center;text-align:center;padding:10px 16px;border-radius:12px;background:#28404F;font-weight:600;position:relative}
+.btn.main{background:var(--glow);color:var(--sky)}
+.btn input{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px;cursor:pointer}
+.btn:focus-within{outline:3px solid var(--ink);outline-offset:2px}
+#msg{color:var(--glow);min-height:24px;margin:10px 0 0}
+ul{list-style:none;margin:6px 0 0;padding:0}
+li{display:flex;align-items:center;border-bottom:1px solid #28404F}
+li>button:first-child{flex:1;text-align:left;padding:12px 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+li.cur>button:first-child{color:var(--glow);font-weight:700}
+li span{color:var(--soft);font-size:14px;padding:0 6px}
+li .x{width:44px;color:var(--soft);font-size:22px}
+li a{color:var(--glow);font-weight:600;padding:10px 0 10px 12px}
+#foot{color:var(--soft);font-size:14px;margin:18px 0 0;max-width:62ch}
+#foot a{color:var(--ink)}
+</style>
+<main id="lib">
+  <div id="acts">
+    <label class="btn main">Dosya aç<input id="open" type="file" multiple aria-label="Dosya aç"></label>
+    <label class="btn" id="cvb">.drm / .dpk'ye dönüştür<input id="conv" type="file" multiple aria-label="Dönüştürülecek dosyaları seç"></label>
+  </div>
+  <p id="msg" role="status"></p>
+  <ul id="done"></ul>
+  <ul id="list"></ul>
+  <p id="foot">.drm, .dpk, MP3, WAV, M4A ve MP4 açar. Dosyalar cihazınızdan çıkmaz, hiçbir yere yüklenmez. <span id="cvn">MP3 ve WAV .drm'ye, MP4 .dpk'ye dönüşür.</span> WAV için <a href="https://github.com/shijinyu/lamejs">lamejs</a> (LGPL) kullanılır.</p>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i), aud=$('aud'), vid=$('vid'), cv=$('ridge'), seek=$('seek'), msg=t=>$('msg').textContent=t;
+const ext=n=>(n.match(/\.[^.]+$/)||[''])[0].toLowerCase(), base=n=>n.replace(/\.[^.]+$/,'');
+const MIME={'.drm':'audio/mpeg','.mp3':'audio/mpeg','.wav':'audio/wav','.m4a':'audio/mp4','.aac':'audio/aac','.ogg':'audio/ogg','.flac':'audio/flac',
+  '.dpk':'video/mp4','.mp4':'video/mp4','.m4v':'video/mp4','.mov':'video/quicktime','.webm':'video/webm'};
+const fmt=s=>{s=Math.floor(s||0);const h=Math.floor(s/3600),m=Math.floor(s/60)%60,p=x=>String(x).padStart(2,'0');return h?`${h}:${p(m)}:${p(s%60)}`:`${m}:${p(s%60)}`};
+let list=[],cur=-1,el=aud,url='',env=null,drag=false,loop=false,job=0;
+
+// ---- çizim: parçanın ses şiddeti dağ silueti olur
+const fr=()=>drag?seek.value/1000:(el.duration>0&&isFinite(el.duration)?el.currentTime/el.duration:0);
+function draw(){
+  const d=Math.min(devicePixelRatio||1,2),w=cv.clientWidth,h=cv.clientHeight; if(!w||cv.hidden)return;
+  if(cv.width!==Math.round(w*d)||cv.height!==Math.round(h*d)){cv.width=Math.round(w*d);cv.height=Math.round(h*d)}
+  const c=cv.getContext('2d'); c.setTransform(d,0,0,d,0,0); c.clearRect(0,0,w,h);
+  const far=(a,b,o,col)=>{c.beginPath();c.moveTo(0,h);for(let x=0;x<=w;x+=4){const u=x/w*9+o;c.lineTo(x,h-h*(a+b*(Math.sin(u)*.5+Math.sin(u*2.3+1)*.3+Math.sin(u*5.1)*.1)))}c.lineTo(w,h);c.fillStyle=col;c.fill()};
+  far(.36,.13,2,'#263D4D'); far(.24,.1,5,'#2C4657');
+  const path=()=>{c.beginPath();c.moveTo(0,h);const n=env?env.length:2;for(let i=0;i<n;i++)c.lineTo(w*i/(n-1),h-h*(.03+(env?env[i]*.55:0)));c.lineTo(w,h);c.closePath()};
+  path();c.fillStyle='#4A6579';c.fill();
+  const f=fr();c.save();c.beginPath();c.rect(0,0,w*f,h);c.clip();path();c.fillStyle='#F2A65A';c.fill();c.restore();
+  if(cur>=0){c.fillStyle='#EAF0F4';c.fillRect(Math.min(w-2,w*f),h*.36,2,h*.64)}
+}
+async function wave(file){
+  const me=++job; env=null; draw(); if(file.size>60e6)return;
+  try{
+    const C=window.OfflineAudioContext||window.webkitOfflineAudioContext; let x; try{x=new C(1,1,8000)}catch(e){x=new C(1,1,44100)}
+    const buf=await new Promise(async(r,j)=>{const p=x.decodeAudioData(await file.arrayBuffer(),r,j);p&&p.catch&&p.catch(j)});
+    if(me!==job)return; const a=buf.getChannelData(0),N=360,k=Math.max(1,Math.floor(a.length/N)),o=[];
+    for(let i=0;i<N;i++){let s=0;for(let q=i*k;q<(i+1)*k&&q<a.length;q++)s+=a[q]*a[q];o.push(Math.sqrt(s/k))}
+    const m=Math.max(.02,...o); env=o.map((_,i)=>{let s=0,n=0;for(let q=Math.max(0,i-2);q<=Math.min(N-1,i+2);q++){s+=o[q];n++}return s/n/m}); draw();
+  }catch(e){}
+}
+// ---- oynatma
+function rows(){
+  $('list').replaceChildren(...list.map((f,i)=>{const li=document.createElement('li'),b=document.createElement('button'),s=document.createElement('span'),x=document.createElement('button');
+    b.textContent=base(f.name);s.textContent=ext(f.name);x.textContent='×';x.className='x';x.setAttribute('aria-label',base(f.name)+' listeden çıkar');
+    if(i===cur){li.className='cur';b.setAttribute('aria-current','true')} b.onclick=()=>i===cur?toggle():load(i,true); x.onclick=()=>drop(i); li.append(b,s,x);return li}));
+}
+function drop(i){list.splice(i,1); if(i<cur)cur--; else if(i===cur){cur=-1;aud.pause();vid.pause(); if(list.length)load(Math.min(i,list.length-1),false); else{job++;env=null;aud.removeAttribute('src');vid.removeAttribute('src');view(false);$('name').textContent='Dosya seçin'}} rows();ui()}
+function view(v){vid.hidden=!v;cv.hidden=v;$('head').hidden=v;$('full').disabled=!v;$('full').style.opacity=v?1:.35;document.title=v?'Doruk Video':'Doruk Music'}
+function load(i,go){
+  if(i<0||i>=list.length)return; const f=list[i],t=MIME[ext(f.name)]||f.type||'audio/mpeg',v=t.startsWith('video');
+  aud.pause();vid.pause(); if(url)URL.revokeObjectURL(url); cur=i; el=v?vid:aud; view(v); msg('');
+  url=URL.createObjectURL(f.slice(0,f.size,t)); el.src=url; $('name').textContent=base(f.name); seek.value=0; if(v){job++}else wave(f);
+  if('mediaSession'in navigator&&window.MediaMetadata)navigator.mediaSession.metadata=new MediaMetadata({title:base(f.name),artist:v?'Doruk Video':'Doruk Music'});
+  if(go)start(); rows();ui();
+}
+const start=()=>{const p=el.play();p&&p.catch(e=>{if(e.name==='NotAllowedError')msg('Başlatmak için çal düğmesine dokunun.')})};
+const toggle=()=>{if(cur<0){$('open').click();return} el.paused?start():el.pause()};
+const prev=()=>{if(el.currentTime>3||cur<=0)el.currentTime=0;else load(cur-1,true)};
+const next=()=>{if(cur+1<list.length)load(cur+1,true);else if(loop&&list.length)load(0,true)};
+function ui(){const p=cur>=0&&!el.paused;$('pi').setAttribute('d',p?'M6 4h4v16H6zM14 4h4v16h-4z':'M7 4v16l13-8z');$('play').setAttribute('aria-label',p?'Duraklat':'Çal');
+  const D=isFinite(el.duration)?el.duration:0; if(!drag)seek.value=Math.round(fr()*1000); $('t0').textContent=fmt(drag?seek.value/1000*D:el.currentTime);$('t1').textContent=fmt(D);seek.setAttribute('aria-valuetext',$('t0').textContent);draw()}
+for(const m of[aud,vid]){for(const e of['play','pause','timeupdate','loadedmetadata','seeked'])m.addEventListener(e,()=>{if(m===el)ui()});
+  m.addEventListener('ended',()=>{if(m===el)next()});
+  m.addEventListener('error',()=>{if(m===el&&cur>=0&&m.getAttribute('src'))msg('Bu dosya açılamadı. Bozuk olabilir ya da tarayıcınız bu türü desteklemiyor.')})}
+vid.onclick=toggle;
+const jump=()=>{if(el.duration>0&&isFinite(el.duration))el.currentTime=seek.value/1000*el.duration};
+seek.oninput=()=>{drag=true;ui()}; seek.onchange=()=>{jump();drag=false;ui()};
+const at=e=>{const r=cv.getBoundingClientRect();seek.value=Math.max(0,Math.min(1000,(e.clientX-r.left)/r.width*1000))};
+cv.onpointerdown=e=>{if(cur<0)return;drag=true;cv.setPointerCapture(e.pointerId);at(e);ui()}; cv.onpointermove=e=>{if(drag){at(e);ui()}};
+cv.onpointerup=()=>{if(drag){jump();drag=false;ui()}}; cv.onpointercancel=()=>{drag=false;ui()};
+$('play').onclick=toggle;$('prev').onclick=prev;$('next').onclick=next;
+$('loop').onclick=()=>{loop=!loop;$('loop').classList.toggle('on',loop);$('loop').setAttribute('aria-pressed',loop)};
+$('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else if(vid.requestFullscreen)await vid.requestFullscreen();else vid.webkitEnterFullscreen()}catch(e){msg('Tam ekran burada kullanılamıyor.')}};
+if('mediaSession'in navigator)for(const[a,f]of[['play',()=>start()],['pause',()=>el.pause()],['previoustrack',prev],['nexttrack',next]])try{navigator.mediaSession.setActionHandler(a,f)}catch(e){}
+addEventListener('keydown',e=>{if(/INPUT|BUTTON|^A$/.test(e.target.tagName))return;if(e.key===' '){e.preventDefault();toggle()}else if(e.key==='ArrowRight')el.currentTime+=5;else if(e.key==='ArrowLeft')el.currentTime-=5});
+function add(files){const ok=[...files].filter(f=>MIME[ext(f.name)]||/^(audio|video)\//.test(f.type)); if(!ok.length){if(files.length)msg('Bu dosya türü desteklenmiyor.');return}
+  if(list[0]&&list[0].demo){list=[];cur=-1} const n=list.length;list.push(...ok);load(n,true)}
+$('open').onchange=e=>{const f=[...e.target.files];e.target.value='';add(f)};
+addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>{e.preventDefault();add(e.dataTransfer.files)});
+
+// ---- dönüştürücü (Windows sürümüyle aynı imzalar)
+const enc=s=>new TextEncoder().encode(s), sync=n=>[n>>21&127,n>>14&127,n>>7&127,n&127];
+const TAG=(()=>{const b=enc('\0DORUK_FORMAT\0DRM 1.0');return new Uint8Array([...enc('TXXX'),0,0,0,b.length,0,0,...b])})();
+const NEWTAG=new Uint8Array([73,68,51,3,0,0,...sync(TAG.length),...TAG]);
+async function mp3drm(f){const h=new Uint8Array(await f.slice(0,10).arrayBuffer());
+  if(h[0]===73&&h[1]===68&&h[2]===51){if((h[3]===3||h[3]===4)&&!(h[5]&0xD0)){const n=(h[6]<<21|h[7]<<14|h[8]<<7|h[9])+TAG.length;h.set(sync(n),6);return new Blob([h,TAG,f.slice(10)])}return f}
+  return new Blob([NEWTAG,f])}
+async function mp4dpk(f){let p=0,first=true;
+  while(p+8<=f.size){const v=new DataView(await f.slice(p,p+16).arrayBuffer());if(first){if(v.getUint32(4)!==0x66747970)throw Error('mp4');first=false}
+    let s=v.getUint32(0);if(s===1&&v.byteLength===16)s=v.getUint32(8)*4294967296+v.getUint32(12);if(s<8||p+s>f.size)return f;p+=s}
+  if(first)throw Error('mp4'); if(p!==f.size)return f; return new Blob([f,new Uint8Array([0,0,0,31]),enc('uuidDORUK-VIDEO-DPK1DPK 1.0')])}
+const lame=()=>window.lamejs?Promise.resolve():new Promise((r,j)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@breezystack/lamejs@1.2.7/dist/lamejs.iife.js';s.integrity='sha384-KET6YrYmKZcEZxY3gujbd0H8k7MHKDX/ONdVWD1XoixjS2AuhzMJBHsRDiM8+gH9';s.crossOrigin='anonymous';s.onload=r;s.onerror=()=>{s.remove();j(Error('net'))};document.head.append(s)});
+async function wavdrm(f){await lame();const C=window.OfflineAudioContext||window.webkitOfflineAudioContext,x=new C(2,1,44100),raw=await f.arrayBuffer();
+  const b=await new Promise((r,j)=>{const p=x.decodeAudioData(raw,r,j);p&&p.catch&&p.catch(j)}),ch=Math.min(2,b.numberOfChannels),e=new lamejs.Mp3Encoder(ch,44100,320),S=1152*30,out=[NEWTAG];
+  const cut=(c,i)=>{const a=b.getChannelData(c).subarray(i,i+S),o=new Int16Array(a.length);for(let k=0;k<a.length;k++)o[k]=Math.max(-32768,Math.min(32767,Math.round(a[k]*32768)));return o};
+  for(let i=0;i<b.length;i+=S){const l=cut(0,i),m=ch>1?e.encodeBuffer(l,cut(1,i)):e.encodeBuffer(l);if(m.length)out.push(new Uint8Array(m));msg(`Dönüştürülüyor: ${base(f.name)} %${Math.round(100*Math.min(1,(i+S)/b.length))}`);await new Promise(r=>setTimeout(r))}
+  const z=e.flush();if(z.length)out.push(new Uint8Array(z));return new Blob(out)}
+$('conv').onchange=async e=>{const fs=[...e.target.files];e.target.value='';if(!fs.length)return;$('conv').disabled=true;let ok=0,bad='';
+  for(const f of fs){const x=ext(f.name);msg('Dönüştürülüyor: '+base(f.name));
+    try{let b,o;if(x==='.mp3'){b=await mp3drm(f);o='.drm'}else if(x==='.wav'){b=await wavdrm(f);o='.drm'}else if(x==='.mp4'||x==='.m4v'){b=await mp4dpk(f);o='.dpk'}else throw Error('tür');
+      const nf=new File([b],base(f.name)+o,{type:'application/octet-stream'}),li=document.createElement('li'),p=document.createElement('button'),a=document.createElement('a');
+      p.textContent=nf.name;p.setAttribute('aria-label',nf.name+' çal');p.onclick=()=>add([nf]);a.textContent='Kaydet';a.download=nf.name;a.href=URL.createObjectURL(nf);li.append(p,a);$('done').prepend(li);ok++}
+    catch(er){bad=er.message==='net'?' Dönüştürücü indirilemedi, internet bağlantınızı kontrol edin.':' '+f.name+' dönüştürülemedi (yalnızca MP3, WAV, MP4).'}}
+  msg((ok?ok+' dosya hazır. Saklamak için Kaydet\'e dokunun.':'')+bad);$('conv').disabled=false};
+if(window.claude||/claude/.test(location.hostname)){$('cvb').hidden=true;$('cvn').textContent='Dönüştürme bu sayfada kapalı; dosyayı kendi sitenize koyunca çalışır.'}
+
+// ---- açılış örneği: tarayıcıda üretilen kısa ezgi
+{const sr=22050,T=20,n=sr*T,a=new Float32Array(n),S=[220,261.63,293.66,329.63,392,440,523.25,587.33];let r=7;
+ for(let k=0;k<64;k++){r=(r*73+41)%257;const f=S[r%8],s=Math.floor(k*.29*sr),g=.1+.22*Math.sin(Math.PI*k/64*2.3)**2;for(let i=0;i<sr*1.4&&s+i<n;i++){const t=i/sr;a[s+i]+=g*Math.exp(-3*t)*Math.min(1,t*200)*(Math.sin(6.2832*f*t)+.35*Math.sin(12.566*f*t))}}
+ const b=new DataView(new ArrayBuffer(44+n*2)),w=(o,s)=>[...s].forEach((c,i)=>b.setUint8(o+i,c.charCodeAt(0)));w(0,'RIFF');b.setUint32(4,36+n*2,true);w(8,'WAVEfmt ');b.setUint32(16,16,true);b.setUint16(20,1,true);b.setUint16(22,1,true);b.setUint32(24,sr,true);b.setUint32(28,sr*2,true);b.setUint16(32,2,true);b.setUint16(34,16,true);w(36,'data');b.setUint32(40,n*2,true);
+ for(let i=0;i<n;i++)b.setInt16(44+i*2,Math.max(-1,Math.min(1,a[i]))*32000,true);
+ const f=new File([b.buffer],'Örnek ezgi.wav');f.demo=true;list=[f];load(0,false)}
+const ro=new ResizeObserver(draw);ro.observe(cv);
+}
+</script></body></html>
